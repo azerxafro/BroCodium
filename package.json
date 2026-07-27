@@ -1,0 +1,29 @@
+{
+  "name": "brocodium",
+  "version": "1.0.0",
+  "description": "Developer-centric Chromium browser with embedded VSCodium & AI Context Bridge",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --enable-logging",
+    "build": "electron-builder"
+  },
+  "keywords": [
+    "browser",
+    "chromium",
+    "vscodium",
+    "ai-assisted-coding",
+    "devtools",
+    "electron"
+  ],
+  "author": "Antigravity Systems Engineering",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "chokidar": "^3.6.0",
+    "ws": "^8.17.0"
+  }
+}

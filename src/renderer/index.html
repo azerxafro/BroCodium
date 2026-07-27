@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BroCodium | AI Developer Browser</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app-container">
+    <!-- Top Window Title / Drag Bar -->
+    <header id="window-header">
+      <div class="logo-area">
+        <span class="app-icon">⚡</span>
+        <span class="app-title">BroCodium</span>
+        <span class="badge">Chromium + VSCodium AI</span>
+      </div>
+      <div id="tab-bar">
+        <div class="tab active" data-tab-id="tab-1">
+          <span class="tab-title">App Sandbox</span>
+          <span class="tab-close">×</span>
+        </div>
+        <button id="btn-new-tab" title="New Browser Tab">+</button>
+      </div>
+      <div class="header-actions">
+        <button id="btn-toggle-ai" class="btn-primary">✨ AI Side Panel</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Split Pane Layout -->
+    <main id="workspace-splitter">
+      <!-- PANE A: Chromium Browser View -->
+      <section id="pane-a" class="pane">
+        <div class="pane-header">
+          <span class="pane-label">PANE A: Chromium Browser</span>
+          <div class="browser-nav">
+            <button id="btn-back" class="nav-btn" title="Back">←</button>
+            <button id="btn-forward" class="nav-btn" title="Forward">→</button>
+            <button id="btn-reload" class="nav-btn" title="Reload">↻</button>
+            <input type="text" id="url-input" value="http://localhost:3000" placeholder="Enter URL or localhost port..." />
+            <button id="btn-open-devtools" class="btn-secondary" title="Auto-opened DevTools Attached">🛠 DevTools Active</button>
+          </div>
+        </div>
+        <div id="browser-view-container">
+          <webview id="active-webview" src="http://localhost:3000" allowpopups webpreferences="contextIsolation=true"></webview>
+        </div>
+      </section>
+
+      <!-- Split Resizer Bar 1 -->
+      <div id="resizer-1" class="resizer" title="Drag to resize Pane A & B"></div>
+
+      <!-- PANE B: Embedded VSCodium Instance -->
+      <section id="pane-b" class="pane">
+        <div class="pane-header">
+          <span class="pane-label">PANE B: VSCodium Editor</span>
+          <span class="status-indicator"><span class="dot green"></span> Live Workspace Sync</span>
+        </div>
+        <div id="vscodium-container">
+          <iframe id="vscodium-iframe" src="about:blank" title="VSCodium Embed"></iframe>
+        </div>
+      </section>
+
+      <!-- Split Resizer Bar 2 -->
+      <div id="resizer-2" class="resizer" title="Drag to resize AI Side-Panel"></div>
+
+      <!-- AI ASSISTANT SIDE PANEL -->
+      <aside id="ai-side-panel" class="pane">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="sparkle">✨</span> AI Coding Assistant
+          </div>
+          <div class="panel-header-actions">
+            <button id="btn-open-ai-settings" class="icon-btn" title="Configure AI Provider Keys">⚙️ Keys</button>
+            <button id="btn-close-ai" class="close-btn">✕</button>
+          </div>
+        </div>
+
+        <!-- Active Provider Badge Bar -->
+        <div class="provider-status-bar">
+          <span class="status-label">Active Provider:</span>
+          <span id="active-provider-badge" class="badge-provider">OpenAI (gpt-4o)</span>
+        </div>
+
+        <!-- Context Badges & Inspection Tools -->
+        <div class="context-toolbar">
+          <button id="btn-inspect-dom" class="chip-btn active" title="Extract current active DOM & CSS state">
+            🌐 DOM Attached
+          </button>
+          <button id="btn-inspect-code" class="chip-btn active" title="Connect to VSCodium workspace files">
+            💻 Codebase Sync
+          </button>
+          <button id="btn-capture-screen" class="chip-btn" title="Capture visual snapshot of Pane A">
+            📸 Snapshot
+          </button>
+        </div>
+
+        <!-- AI Chat Trajectory & Output Area -->
+        <div id="ai-chat-history">
+          <div class="ai-message system">
+            <div class="avatar">⚡</div>
+            <div class="message-content">
+              <strong>BroCodium AI Engine Ready</strong>
+              <p>Connected to <code>Pane A (Chromium DOM)</code> and <code>Pane B (VSCodium Workspace)</code>. Configure your API Keys or Local AI endpoint via the <code>⚙️ Keys</code> button.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Input & Actions -->
+        <div class="ai-input-container">
+          <textarea id="ai-prompt-input" placeholder="Ask AI to inspect DOM or edit workspace code... (Cmd+Enter to send)"></textarea>
+          <div class="input-actions">
+            <div class="context-summary">
+              <span id="dom-token-status">DOM: Active</span> • <span id="code-token-status">Workspace: Attached</span>
+            </div>
+            <button id="btn-send-prompt" class="btn-primary">Send Prompt 🚀</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- AI PROVIDER SETTINGS MODAL -->
+  <div id="ai-settings-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>⚙️ AI Provider & API Key Setup</h3>
+        <button id="btn-close-modal" class="close-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Active Provider Selector -->
+        <div class="form-group">
+          <label for="ai-provider-select">Select Active Provider</label>
+          <select id="ai-provider-select" class="form-select">
+            <option value="antigravity">⚡ Antigravity AI Models (Sign in with Google Auto-Auth)</option>
+            <option value="gemini">Google Gemini (Auto OAuth / AI Studio Key)</option>
+            <option value="openai">OpenAI / Compatible API (Official, Groq, DeepSeek)</option>
+            <option value="anthropic">Anthropic (Claude 3.5 Sonnet / Opus)</option>
+            <option value="local">Local AI Model (Ollama / LM Studio / LocalAI)</option>
+          </select>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Antigravity / Google OAuth Sign In Section -->
+        <div id="provider-fields-antigravity" class="provider-fields">
+          <h4>⚡ Antigravity AI & Google Integration</h4>
+          <div class="google-auth-card">
+            <button id="btn-google-signin" class="btn-google-login">
+              <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+              Sign in with Google for Gemini & Antigravity AI
+            </button>
+            <div id="google-user-profile" class="user-profile-badge" style="display: none;">
+              <span class="user-email-text">👤 <span id="google-user-email">developer@antigravity.ai</span> (Authenticated)</span>
+              <button id="btn-google-logout" class="btn-secondary btn-xs">Sign Out</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top: 12px;">
+            <label>Antigravity Model Selection</label>
+            <select id="select-antigravity-model" class="form-select">
+              <option value="antigravity-gemini-3.6-pro">Antigravity Gemini 3.6 Pro (High Reasoning)</option>
+              <option value="antigravity-gemini-3.6-flash">Antigravity Gemini 3.6 Flash (Low Latency)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- OpenAI / Compatible Fields -->
+        <div id="provider-fields-openai" class="provider-fields">
+          <h4>OpenAI / OpenAI-Compatible Settings</h4>
+          <div class="form-group">
+            <label>API Key</label>
+            <input type="password" id="input-openai-key" class="form-input" placeholder="sk-proj-..." />
+          </div>
+          <div class="form-group">
+            <label>Base URL (e.g. for Groq / DeepSeek / Local proxy)</label>
+            <input type="text" id="input-openai-baseurl" class="form-input" value="https://api.openai.com/v1" />
+          </div>
+          <div class="form-group">
+            <label>Model Name</label>
+            <input type="text" id="input-openai-model" class="form-input" value="gpt-4o" />
+          </div>
+        </div>
+
+        <!-- Anthropic Fields -->
+        <div id="provider-fields-anthropic" class="provider-fields" style="display: none;">
+          <h4>Anthropic API Settings</h4>
+          <div class="form-group">
+            <label>API Key</label>
+            <input type="password" id="input-anthropic-key" class="form-input" placeholder="sk-ant-api03-..." />
+          </div>
+          <div class="form-group">
+            <label>Model Name</label>
+            <input type="text" id="input-anthropic-model" class="form-input" value="claude-3-5-sonnet-20240620" />
+          </div>
+        </div>
+
+        <!-- Gemini Fields -->
+        <div id="provider-fields-gemini" class="provider-fields" style="display: none;">
+          <h4>Google Gemini API Settings</h4>
+          <div class="form-group">
+            <label>API Key (Google AI Studio Key)</label>
+            <input type="password" id="input-gemini-key" class="form-input" placeholder="AIzaSy..." />
+          </div>
+          <div class="form-group">
+            <label>Model Name</label>
+            <input type="text" id="input-gemini-model" class="form-input" value="gemini-1.5-pro" />
+          </div>
+        </div>
+
+        <!-- Local AI Fields -->
+        <div id="provider-fields-local" class="provider-fields" style="display: none;">
+          <h4>Local AI Model Settings</h4>
+          <div class="form-group">
+            <label>Local Endpoint URL</label>
+            <input type="text" id="input-local-baseurl" class="form-input" value="http://localhost:11434/v1" />
+            <small class="help-text">Ollama: <code>http://localhost:11434/v1</code> | LM Studio: <code>http://localhost:1234/v1</code></small>
+          </div>
+          <div class="form-group">
+            <label>Model Name</label>
+            <input type="text" id="input-local-model" class="form-input" value="llama3" placeholder="e.g. llama3, mistral, codellama" />
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-ai-settings" class="btn-primary">Save Provider Settings 💾</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="ai-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

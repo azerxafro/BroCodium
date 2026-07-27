@@ -1,0 +1,18 @@
+# Node / Electron dependencies
+node_modules/
+dist/
+out/
+.release/
+
+# Supabase
+supabase/.temp
+.env
+.env.local
+.env.*.local
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
